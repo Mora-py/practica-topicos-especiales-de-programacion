@@ -33,6 +33,37 @@ app.use(cors({ origin: '*' })); //cors
 app.use(express.json( { limit: '50mb' } ));
 app.use(express.urlencoded({ extended: false}));
 
+// metodo patch para actualizar un usuario por id
+app.patch('/usuarios/:id', async (req, res) => {
+    try {
+        const { id } = req.params 
+        const data = req.body 
+
+        const updatedUser = await User.findByIdAndUpdate(id, data, { new: true })
+
+        if (!updatedUser) {
+             return res.status(404).send({
+                success: false,
+                message: "Usuario no encontrado",
+                outcome: []
+            })
+        }
+
+        res.status(200).send({
+            success: true,
+            message: "Usuario actualizado correctamente",
+            outcome: [updatedUser]
+        })
+    } catch (err) {
+        console.log("Error actualizando:", err)
+        res.status(400).send({
+            success: false,
+            message: "Error al intentar actualizar el usuario",
+            outcome: []
+        })
+    }
+})
+
 app.listen(port, function(){
     connectDB();
     console.log(`Api corriendo en http://localhost:${port}`);
